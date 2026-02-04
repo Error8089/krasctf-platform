@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  # Dash
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://ctf:ctf2024@db:5432/ctfdb
+      - REDIS_URL=redis://redis:6379/0
+    volumes:
+      - ./backend:/app
+      - ./challenges:/challenges
+    depends_on:
+      - db
+      - redis
+    restart: unless-stopped
+
+  # PostgreSQL
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ctf
+      POSTGRES_PASSWORD: ctf2024
+      POSTGRES_DB: ctfdb
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  # Лаборатория шифра Цезаря
+  caesar-lab:
+    build: ./challenges/crypto/caesar
+    ports:
+      - "9001:8080"
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  default:
+    name: krasctf-network
